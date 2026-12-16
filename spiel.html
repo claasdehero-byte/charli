@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="assets/charli.svg"><link rel="stylesheet" href="assets/style.css">
+<title>Charli – Atemspiel</title>
+<style>
+.game{display:grid;grid-template-columns:1fr;gap:18px;align-items:start}
+@media(min-width:900px){.game{grid-template-columns:1.75fr 1fr}}
+.scene{position:relative;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;border:3px solid #c9dbf0}
+.scene svg{display:block;width:100%;height:auto}
+.scene .lvl{position:absolute;left:14px;top:12px;background:rgba(255,255,255,.92);border-radius:999px;padding:6px 16px;font-weight:800;color:var(--navy)}
+.panel{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;display:flex;flex-direction:column;gap:12px}
+.panel h2{margin:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:7px 14px;border-radius:999px;background:#e8f0fb;color:var(--navy);font-weight:800;font-size:.95rem;transition:background .3s,color .3s}
+.chip.on{background:var(--navy);color:#fff}
+.timer{display:flex;align-items:center;gap:16px}
+.hold{position:relative;flex:0 0 auto;width:150px;height:150px;border-radius:50%;border:0;padding:0;cursor:pointer;background:#e8f0fb;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;font:inherit;transition:box-shadow .2s}
+.hold .fill{position:absolute;inset:0;margin:auto;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#4d86e6,#000548);transform:scale(.5);will-change:transform}
+.hold .lab{position:relative;display:block;width:96px;margin:auto;color:#fff;font-weight:800;font-size:.95rem;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.hold.wait{cursor:default}
+.hold.go{box-shadow:0 0 0 0 rgba(235,0,60,.5);animation:ring 1.4s infinite}
+.hold.go .fill{background:radial-gradient(circle at 35% 30%,#ff5a7f,#EB003C)}
+.hold.pressed{animation:none;box-shadow:0 0 0 10px rgba(235,0,60,.18)}
+@keyframes ring{70%{box-shadow:0 0 0 18px rgba(235,0,60,0)}100%{box-shadow:0 0 0 0 rgba(235,0,60,0)}}
+.count{font-size:3rem;font-weight:800;color:var(--navy);line-height:1}
+.count small{display:block;font-size:1rem;font-weight:600;color:var(--muted)}
+.bar{height:16px;border-radius:9px;background:#e8f0fb;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--navy);border-radius:9px}
+.hint{margin:0;color:var(--ink);font-weight:600;min-height:3em}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:.95rem}
+.talk{display:flex;gap:10px;align-items:center}
+.talk img{width:64px;flex:0 0 auto}
+.talk p{margin:0;background:#e8f0fb;border-radius:16px;padding:10px 14px;font-size:.98rem;position:relative}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap}
+.ctrl .btn{padding:10px 20px;font-size:1rem}
+.ctrl .btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.lcard{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;border:3px solid var(--line);border-radius:18px;padding:12px;cursor:pointer;font:inherit;color:var(--ink);transition:border-color .2s,transform .2s}
+.lcard:hover{transform:translateY(-2px)}
+.lcard.on{border-color:var(--navy)}
+.lcard svg{width:70px;height:70px;flex:0 0 auto}
+.lcard b{display:block;color:var(--navy)}
+.lcard span{font-size:.9rem;color:var(--muted)}
+.lcard .ok{margin-left:auto;width:28px;height:28px;border-radius:50%;background:#1E9E57;color:#fff;display:none;align-items:center;justify-content:center;font-weight:800}
+.lcard.done .ok{display:flex}
+.overlay{position:fixed;inset:0;background:rgba(0,5,72,.55);display:flex;align-items:center;justify-content:center;padding:18px;z-index:10}
+.overlay[hidden]{display:none}
+.dialog{background:#fff;border-radius:var(--radius);max-width:480px;padding:26px;box-shadow:var(--shadow);animation:pop .4s ease-out}
+.dialog h2{font-size:1.5rem}
+.dialog ul{padding-left:1.2em;margin:.6em 0 1.2em}
+.dialog .row{display:flex;gap:10px;flex-wrap:wrap}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+/* Szene */
+.cloudmove{animation:drift 60s linear infinite}
+@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(1100px)}}
+.wind path{stroke-dasharray:46 26;opacity:0;transition:opacity .35s}
+.blowing .wind path{opacity:.95;animation:flow .5s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-72}}
+.pig{transition:transform .2s}
+.hop{animation:hop .6s ease-in-out 4}
+@keyframes hop{50%{transform:translateY(-26px)}}
+.pc,.cloud,.pig-i{transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion: reduce){.cloudmove,.blowing .wind path,.hold.go{animation:none}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html"><img src="assets/charli.svg" alt="">Charli</a><a class="back" href="menu.html">← Übersicht</a></header>
+<main>
+  <span class="accent"></span>
+  <h1>Atemspiel: Die drei Schweinchen</h1>
+  <p class="lead">Der Wolf pustet – und du gibst den Atem vor. Halte die Taste gedrückt, solange du ausatmest.</p>
+
+  <div class="game">
+    <div class="scene" id="scene">
+      <div class="lvl" id="lvlName">Level 1: Strohhaus</div>
+      <svg viewBox="0 0 1000 600" role="img" aria-label="Spielszene: Wolf pustet gegen ein Haus, rechts stehen zwei Schweinchen">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bcd9f3"/><stop offset="1" stop-color="#eef6fd"/></linearGradient>
+        </defs>
+        <rect width="1000" height="600" fill="url(#sky)"/>
+        <circle cx="880" cy="90" r="46" fill="#ffe08a"/>
+        <g class="cloudmove"><ellipse cx="120" cy="90" rx="90" ry="26" fill="#fff" opacity=".85"/><ellipse cx="170" cy="76" rx="50" ry="22" fill="#fff" opacity=".85"/></g>
+        <g class="cloudmove" style="animation-delay:-30s"><ellipse cx="200" cy="150" rx="70" ry="20" fill="#fff" opacity=".7"/></g>
+        <path d="M0 470 Q330 400 1000 460 L1000 600 L0 600Z" fill="#8cc06b"/>
+        <path d="M0 530 Q500 480 1000 530 L1000 600 L0 600Z" fill="#79ae5a"/>
+        <g fill="#5f9e47"><circle cx="455" cy="512" r="22"/><circle cx="480" cy="505" r="26"/><circle cx="505" cy="514" r="18"/></g>
+        <ellipse cx="640" cy="520" rx="150" ry="12" fill="#3d6b2e" opacity=".3"/>
+
+        <g id="house" transform="translate(520 262)"></g>
+        <g id="fx"></g>
+
+        <g class="wind" stroke="#fff" fill="none" stroke-linecap="round">
+          <path d="M272 300 Q390 278 505 300" stroke-width="10"/>
+          <path d="M272 326 Q390 330 505 360" stroke-width="8"/>
+          <path d="M272 350 Q390 380 505 430" stroke-width="6"/>
+        </g>
+
+        <!-- Wolf -->
+        <g id="wolf" transform="translate(20 230) scale(.85)">
+          <ellipse cx="150" cy="330" rx="95" ry="14" fill="#3d6b2e" opacity=".3"/>
+          <path d="M60 180 Q40 310 80 320 L110 320 L120 230 Z" fill="#6f675d"/>
+          <path d="M170 230 Q200 310 215 320 L250 320 L225 190Z" fill="#6f675d"/>
+          <g id="torso" style="transform-box:fill-box;transform-origin:50% 90%">
+            <ellipse cx="140" cy="200" rx="85" ry="115" fill="#857d72"/>
+            <ellipse cx="170" cy="230" rx="45" ry="70" fill="#b8ae9f"/>
+          </g>
+          <path d="M60 250 Q-10 260 -20 200 Q10 215 60 205Z" fill="#6f675d"/>
+          <polygon points="95,40 120,-5 150,45" fill="#6f675d"/><polygon points="165,40 205,0 215,55" fill="#6f675d"/>
+          <ellipse cx="170" cy="85" rx="68" ry="58" fill="#857d72"/>
+          <path d="M205 70 L290 88 Q300 98 285 110 L210 118 Z" fill="#9a9184"/>
+          <circle id="cheek" cx="228" cy="104" r="20" fill="#a59c8f" style="transform-box:fill-box;transform-origin:center;transform:scale(0)"/>
+          <path id="mouth" d="M232 108 Q270 118 285 108" stroke="#3a312a" stroke-width="5" fill="none"/>
+          <circle cx="288" cy="90" r="9" fill="#2a2420"/>
+          <circle cx="190" cy="68" r="11" fill="#fff"/><circle cx="194" cy="70" r="6" fill="#1e293b"/>
+          <path d="M170 48 L215 56" stroke="#3a312a" stroke-width="6" stroke-linecap="round"/>
+        </g>
+
+        <!-- Schweinchen -->
+        <g transform="translate(905 470) scale(-.9 .9)"><g class="pig-i" id="pig1"><rect x="-30" y="28" width="60" height="62" rx="22" fill="#e8c23a"/><polygon points="-34,-28 -42,-62 -10,-42" fill="#f08fa0"/><polygon points="34,-28 42,-62 10,-42" fill="#f08fa0"/><circle cx="0" cy="0" r="42" fill="#f6bcc6"/><ellipse cx="14" cy="10" rx="22" ry="16" fill="#f08fa0"/><circle cx="8" cy="10" r="3.5" fill="#8a3a4a"/><circle cx="20" cy="10" r="3.5" fill="#8a3a4a"/><circle cx="-12" cy="-10" r="5" fill="#1e293b"/><circle cx="12" cy="-14" r="5" fill="#1e293b"/></g></g>
+        <g transform="translate(825 500) scale(-.8 .8)"><g class="pig-i" id="pig2"><rect x="-30" y="28" width="60" height="62" rx="22" fill="#3a6fb5"/><polygon points="-34,-28 -42,-62 -10,-42" fill="#f08fa0"/><polygon points="34,-28 42,-62 10,-42" fill="#f08fa0"/><circle cx="0" cy="0" r="42" fill="#f6bcc6"/><ellipse cx="14" cy="10" rx="22" ry="16" fill="#f08fa0"/><circle cx="8" cy="10" r="3.5" fill="#8a3a4a"/><circle cx="20" cy="10" r="3.5" fill="#8a3a4a"/><circle cx="-12" cy="-10" r="5" fill="#1e293b"/><circle cx="12" cy="-14" r="5" fill="#1e293b"/></g></g>
+      </svg>
+    </div>
+
+    <section class="panel" aria-live="polite">
+      <h2>Atemtrainer</h2>
+      <div class="chips" id="chips"></div>
+      <div class="timer">
+        <button class="hold wait" id="hold" type="button" aria-label="Atemtaste: gedrückt halten, solange du ausatmest"><span class="fill" id="fill"></span><span class="lab" id="holdLab">Warten</span></button>
+        <div class="count" id="count">–<small id="countOf">&nbsp;</small></div>
+      </div>
+      <div class="bar"><i id="bar"></i></div>
+      <p class="hint" id="hint">Drücke „Los geht's“.</p>
+      <div class="meta"><span id="breath">Atemzug – von –</span><span>Leertaste geht auch</span></div>
+      <div class="talk"><img src="assets/charli.svg" alt="Charli"><p id="say">Ich zähle für dich mit. Atme in deinem Tempo.</p></div>
+      <div class="ctrl"><button class="btn" id="startBtn" type="button">Los geht's</button><button class="btn ghost" id="pauseBtn" type="button" disabled>Pause</button></div>
+    </section>
+  </div>
+
+  <div class="levels" id="levels"></div>
+  <p class="note">Das Spiel misst nichts und bewertet nichts – es gibt nur den Takt vor. Übe so, wie es dir auf Station gezeigt wurde. Bei Schwindel, Schmerzen oder Luftnot: Pause machen.</p>
+</main>
+
+<div class="overlay" id="intro"><div class="dialog">
+  <h2>Bevor du startest</h2>
+  <ul>
+    <li>Setz dich bequem und aufrecht hin.</li>
+    <li>Halte die Taste gedrückt, solange du ausatmest. Charli gibt den Takt vor.</li>
+    <li>Bei Schwindel, Schmerzen oder Luftnot: sofort Pause machen.</li>
+    <li>Das Spiel misst nichts. Es ersetzt keine Beratung.</li>
+  </ul>
+  <div class="row"><button class="btn" id="okIntro" type="button">Verstanden</button></div>
+</div></div>
+
+<div class="overlay" id="done" hidden><div class="dialog">
+  <h2 id="doneTitle">Geschafft!</h2>
+  <p id="doneText"></p>
+  <div class="row"><button class="btn" id="nextBtn" type="button">Nächstes Level</button><button class="btn ghost" id="againBtn" type="button">Nochmal</button></div>
+</div></div>
+
+<footer><strong>Fiktiver Demonstrator – Studienprojekt.</strong> Kein Medizinprodukt, ersetzt keine Beratung durch Ärzt:innen oder Pflege. Im Notfall: 112.</footer>
+
+<script>
+(() => {
+const NS = 'http://www.w3.org/2000/svg';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+
+/* ---------- Häuser (lokale Koordinaten: Breite 240, Boden y=250) ---------- */
+const houses = {
+  stroh() {
+    let s = '';
+    for (let i = 0; i < 10; i++) {
+      const x = i * 24;
+      s += `<g class="pc"><rect x="${x}" y="60" width="24" height="190" fill="#e6c25a"/>` +
+        `<line x1="${x+6}" y1="62" x2="${x+3}" y2="248" stroke="#c99f33" stroke-width="3"/>` +
+        `<line x1="${x+16}" y1="62" x2="${x+13}" y2="248" stroke="#c99f33" stroke-width="3"/></g>`;
+    }
+    const roof = [[-25,70],[120,-30],[265,70]];
+    for (let i = 0; i < 6; i++) {
+      const a = -25 + i * 48.3, b = a + 48.3;
+      const ya = 70 - Math.max(0, 100 - Math.abs(a - 120) * 100 / 145), yb = 70 - Math.max(0, 100 - Math.abs(b - 120) * 100 / 145);
+      const mid = (a < 120 && b > 120) ? ` 120,-30` : '';
+      s += `<polygon class="pc" points="${a},70 ${a},${ya}${mid} ${b},${yb} ${b},70" fill="${i%2?'#d9a93a':'#cf9d2f'}" stroke="#b88a20" stroke-width="2"/>`;
+    }
+    s += '<rect class="door" x="90" y="140" width="62" height="110" rx="6" fill="#8a5a2b"/>';
+    return s;
+  },
+  holz() {
+    let s = '<rect x="0" y="60" width="240" height="190" fill="#8a5a2b" opacity=".35"/>';
+    for (let i = 0; i < 10; i++) s += `<rect class="pc" x="${i*24}" y="60" width="24" height="190" fill="${i%2?'#b9824a':'#c38d55'}" stroke="#8a5a2b" stroke-width="2"/>`;
+    s += '<polygon class="pc" points="-20,70 120,-20 120,70" fill="#8a5a2b"/><polygon class="pc" points="120,-20 260,70 120,70" fill="#7b4f24"/>';
+    s += '<rect class="pc" x="170" y="-30" width="22" height="55" fill="#a8a8a8"/>';
+    s += '<rect class="pc" x="25" y="105" width="42" height="42" fill="#cfe3f7" stroke="#6b4220" stroke-width="5"/><rect class="pc" x="175" y="105" width="42" height="42" fill="#cfe3f7" stroke="#6b4220" stroke-width="5"/>';
+    s += '<rect class="door" x="90" y="140" width="62" height="110" rx="6" fill="#6b4220"/>';
+    return s;
+  },
+  stein() {
+    let s = '<rect x="0" y="60" width="240" height="190" fill="#b7bcc4"/>';
+    for (let r = 0; r < 6; r++) for (let c = -1; c < 6; c++) {
+      const x = c * 48 + (r % 2 ? 24 : 0) + 2; if (x < -10 || x > 236) continue;
+      const x0 = Math.max(0, x), x1 = Math.min(240, x + 44);
+      s += `<rect x="${x0}" y="${62 + r*31}" width="${x1-x0}" height="27" rx="3" fill="#9aa3ad" stroke="#7d8591" stroke-width="2"/>`;
+    }
+    s += '<polygon points="-25,70 120,-25 265,70" fill="#5b6472"/><rect x="170" y="-35" width="26" height="60" fill="#7d8591"/>';
+    s += '<rect x="25" y="105" width="42" height="42" fill="#cfe3f7" stroke="#4b5563" stroke-width="5"/><rect x="175" y="105" width="42" height="42" fill="#cfe3f7" stroke="#4b5563" stroke-width="5"/>';
+    s += '<rect x="90" y="140" width="62" height="110" rx="8" fill="#4b5563"/>';
+    // Staubwolken (werden beim Huffen weggepustet)
+    const cl = [[-10,140],[40,215],[110,90],[150,200],[210,130],[60,40]];
+    cl.forEach(([x,y]) => s += `<g class="cloud"><ellipse cx="${x+30}" cy="${y}" rx="44" ry="26" fill="#d6dbe1" opacity=".92"/><ellipse cx="${x+60}" cy="${y-12}" rx="30" ry="22" fill="#e5e8ec" opacity=".92"/><ellipse cx="${x+6}" cy="${y-6}" rx="24" ry="18" fill="#cfd5dc" opacity=".92"/></g>`);
+    return s;
+  }
+};
+
+/* ---------- Level ---------- */
+const LEVELS = [
+  { name:'Strohhaus', tech:'Lippenbremse', house:'stroh', breaths:6, particle:'#e6c25a',
+    info:'Lange, ruhige Ausatmung hält die Atemwege offen.',
+    steps:[
+      { label:'Einatmen', dur:2, hint:'Ruhig durch die Nase einatmen.', say:'Schön entspannt durch die Nase.' },
+      { label:'Pusten', dur:4, hold:true, hint:'Taste halten und langsam durch locker aufeinanderliegende Lippen ausatmen.', say:'Wie durch einen Strohhalm! Gleich fliegt das Stroh.' }
+    ],
+    end:'Das Strohhaus ist weggepustet. Die Lippenbremse hilft dir auch im Alltag, wenn die Luft knapp wird.' },
+  { name:'Holzhaus', tech:'Tief einatmen, halten', house:'holz', breaths:5, particle:'#b9824a',
+    info:'Belüftet die Lunge und beugt Lungenentzündung vor.',
+    steps:[
+      { label:'Einatmen', dur:4, hint:'Tief und langsam durch die Nase einatmen.', say:'Ganz tief – bis in den Bauch.' },
+      { label:'Halten', dur:3, hint:'Luft kurz anhalten.', say:'Kurz halten …' },
+      { label:'Pusten', dur:4, hold:true, hint:'Taste halten und gleichmäßig ausatmen, nicht stoßen.', say:'Gleichmäßig pusten! Gleich fliegen die Bretter.' }
+    ],
+    end:'Das Holzhaus ist eingestürzt. Tiefes Einatmen mit kurzem Halten belüftet deine Lunge.' },
+  { name:'Steinhaus', tech:'Huffen', house:'stein', breaths:3, particle:'#cfd5dc',
+    info:'Kräftig und offen ausatmen löst Sekret.',
+    steps:[
+      { label:'Einatmen', dur:3, hint:'Normal tief einatmen.', say:'Einatmen – nicht ganz bis zum Anschlag.' },
+      { label:'Huffen', dur:1, hold:true, huff:true, hint:'Taste kurz halten: Mund offen, kräftig ausatmen – wie beim Anhauchen eines Spiegels.', say:'Huff!' },
+      { label:'Huffen', dur:1, hold:true, huff:true, hint:'Noch einmal: Mund offen, kräftig ausatmen.', say:'Und nochmal: Huff!' },
+      { label:'Erholen', dur:4, hint:'Ruhig weiteratmen. Wenn sich Schleim löst: abhusten.', say:'Gut. Kurz erholen.' }
+    ],
+    end:'Das Steinhaus hält – aber der Staub ist weg! Huffen hilft, Schleim zu lösen. Danach abhusten.' }
+];
+
+/* ---------- Zustand ---------- */
+const S = { lv:0, breath:0, step:0, t:0, running:false, paused:false, holding:false, released:0, pieces:[], clouds:[], last:0, emit:0, done:new Set(), wob:0 };
+const houseEl = $('house'), fx = $('fx'), scene = $('scene'), holdBtn = $('hold');
+
+function buildLevels() {
+  const icons = ['stroh','holz','stein'];
+  $('levels').innerHTML = LEVELS.map((L,i) =>
+    `<button class="lcard${i===S.lv?' on':''}${S.done.has(i)?' done':''}" data-i="${i}" type="button">
+      <svg viewBox="-30 -35 300 290">${houses[icons[i]]().replace(/class="cloud"/g,'style="display:none"')}</svg>
+      <div><b>Level ${i+1}: ${L.name}</b><span>${L.tech} – ${L.info}</span></div><span class="ok">✓</span></button>`).join('');
+  document.querySelectorAll('.lcard').forEach(b => b.onclick = () => { loadLevel(+b.dataset.i); });
+}
+
+function loadLevel(i) {
+  S.lv = i; S.breath = 0; S.step = 0; S.t = 0; S.running = false; S.paused = false;
+  const L = LEVELS[i];
+  houseEl.innerHTML = houses[L.house]();
+  houseEl.style.opacity = 1;
+  S.pieces = [...houseEl.querySelectorAll('.pc')].sort(() => Math.random() - .5);
+  S.clouds = [...houseEl.querySelectorAll('.cloud')];
+  $('lvlName').textContent = `Level ${i+1}: ${L.name}`;
+  $('chips').innerHTML = [...new Set(L.steps.map(s => s.label))].map(l => `<span class="chip" data-l="${l}">${l}</span>`).join('');
+  $('startBtn').textContent = "Los geht's"; $('startBtn').disabled = false;
+  $('pauseBtn').disabled = true; $('pauseBtn').textContent = 'Pause';
+  $('hint').textContent = `${L.tech}: ${L.info}`;
+  $('say').textContent = i === 2 ? 'Ein Steinhaus fällt nicht um. Aber wir pusten den Staub weg!' : 'Ich zähle für dich mit. Atme in deinem Tempo.';
+  $('breath').textContent = `Atemzug – von ${L.breaths}`;
+  setPhaseUI(null); buildLevels();
+}
+
+function setPhaseUI(step) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', !!step && c.dataset.l === step.label));
+  holdBtn.classList.toggle('go', !!step && !!step.hold);
+  holdBtn.classList.toggle('wait', !step || !step.hold);
+  $('holdLab').innerHTML = !step ? 'Warten' : step.hold ? (step.huff ? 'Halten &amp; huffen' : 'Halten &amp; pusten') : step.label;
+  if (step) { $('hint').textContent = step.hint; $('say').textContent = step.say; }
+}
+
+function start() {
+  if (S.running) return;
+  if (S.breath >= LEVELS[S.lv].breaths) loadLevel(S.lv);
+  S.running = true; S.paused = false; S.step = 0; S.t = 0; S.released = 0;
+  $('startBtn').disabled = true; $('pauseBtn').disabled = false;
+  enterStep();
+}
+function enterStep() {
+  const L = LEVELS[S.lv], st = L.steps[S.step];
+  setPhaseUI(st);
+  $('breath').textContent = `Atemzug ${S.breath + 1} von ${L.breaths}`;
+  $('countOf').textContent = `von ${st.dur} s`;
+}
+
+function stepDone() {
+  const L = LEVELS[S.lv], st = L.steps[S.step];
+  if (st.hold) hitHouse(st);
+  S.step++; S.t = 0; S.released = 0;
+  if (S.step >= L.steps.length) {
+    S.step = 0; S.breath++;
+    if (S.breath >= L.breaths) return finish();
+  }
+  enterStep();
+}
+
+/* ---------- Effekte ---------- */
+function fly(el, strength = 1) {
+  const dx = 260 + Math.random() * 380, dy = -160 + Math.random() * 260, r = (Math.random() * 2 - 1) * 540;
+  const a = el.animate([{ transform:'translate(0,0) rotate(0)', opacity:1 },
+    { transform:`translate(${dx*strength}px,${dy}px) rotate(${r}deg)`, opacity:0 }],
+    { duration: 1400 + Math.random() * 700, easing:'cubic-bezier(.2,.6,.4,1)', fill:'forwards' });
+  return a;
+}
+function hitHouse(st) {
+  const L = LEVELS[S.lv];
+  if (L.house === 'stein') {
+    const c = S.clouds.shift();
+    if (c) c.animate([{ transform:'translate(0,0) scale(1)', opacity:1 }, { transform:'translate(320px,-60px) scale(1.8)', opacity:0 }],
+      { duration:1300, easing:'ease-out', fill:'forwards' });
+    return;
+  }
+  const remainingBreaths = L.breaths - S.breath;
+  const n = Math.max(1, Math.floor(S.pieces.length / Math.max(1, remainingBreaths)) - (remainingBreaths > 1 ? 0 : 0));
+  for (let k = 0; k < n && S.pieces.length > (remainingBreaths > 1 ? 2 : 0); k++) fly(S.pieces.shift());
+}
+function particle(color) {
+  if (reduce || fx.childElementCount > 40) return;
+  const p = document.createElementNS(NS, 'rect');
+  const y = 290 + Math.random() * 210, x = 520 + Math.random() * 40;
+  p.setAttribute('x', x); p.setAttribute('y', y); p.setAttribute('width', 8 + Math.random() * 14); p.setAttribute('height', 3 + Math.random() * 3);
+  p.setAttribute('rx', 2); p.setAttribute('fill', color);
+  p.style.transformBox = 'fill-box'; p.style.transformOrigin = 'center';
+  fx.appendChild(p);
+  const a = p.animate([{ transform:'translate(0,0) rotate(0)', opacity:1 },
+    { transform:`translate(${200 + Math.random()*300}px,${-90 + Math.random()*120}px) rotate(${Math.random()*720}deg)`, opacity:0 }],
+    { duration: 900 + Math.random() * 600, easing:'ease-out' });
+  a.onfinish = () => p.remove();
+}
+function finish() {
+  S.running = false;
+  const L = LEVELS[S.lv];
+  setPhaseUI(null); holdBtn.classList.remove('pressed');
+  scene.classList.remove('blowing');
+  if (L.house !== 'stein') {
+    S.pieces.forEach(p => fly(p, 1.2)); S.pieces = [];
+    const door = houseEl.querySelector('.door');
+    if (door) door.animate([{ transform:'rotate(0)' }, { transform:'translate(40px,30px) rotate(80deg)', opacity:0 }], { duration:1200, easing:'ease-in', fill:'forwards' });
+    houseEl.querySelectorAll('.body rect, rect[opacity]').forEach(b => b.animate([{ opacity:1 },{ opacity:0 }], { duration:900, fill:'forwards' }));
+  }
+  ['pig1','pig2'].forEach((id,k) => { const p = $(id); p.classList.remove('hop'); void p.getBBox(); setTimeout(() => p.classList.add('hop'), k * 150); });
+  S.done.add(S.lv); buildLevels();
+  $('hint').textContent = 'Super gemacht!'; $('say').textContent = 'Klasse! Du hast es geschafft.';
+  $('startBtn').disabled = false; $('startBtn').textContent = 'Nochmal'; $('pauseBtn').disabled = true;
+  setTimeout(() => {
+    $('doneTitle').textContent = `Level ${S.lv+1} geschafft!`;
+    $('doneText').textContent = L.end;
+    $('nextBtn').hidden = S.lv >= LEVELS.length - 1;
+    $('done').hidden = false; $('nextBtn').hidden ? $('againBtn').focus() : $('nextBtn').focus();
+  }, 1800);
+}
+
+/* ---------- Schleife ---------- */
+function frame(now) {
+  const dt = Math.min(.1, (now - (S.last || now)) / 1000); S.last = now;
+  const L = LEVELS[S.lv];
+  let fillScale = .5, chest = 1, cheek = 0, prog = 0, blowing = false;
+
+  if (S.running && !S.paused) {
+    const st = L.steps[S.step];
+    if (st.hold) {
+      if (S.holding) { S.t += dt; S.released = 0; blowing = true; }
+      else if (S.t > 0) {
+        S.released += dt;
+        // Losgelassen: kein Fehler. Nach kurzer Pause zählt der Atemzug trotzdem.
+        if (S.released > 1.2 && S.t >= st.dur * (st.huff ? .3 : .4)) { $('say').textContent = 'Gut gemacht – jeder Atemzug zählt.'; S.t = st.dur; }
+      }
+    } else S.t += dt;
+    prog = Math.min(1, S.t / st.dur);
+    const k = st.label;
+    if (k === 'Einatmen') { fillScale = .5 + .5 * ease(prog); chest = 1 + .08 * ease(prog); }
+    else if (k === 'Halten') { fillScale = 1; chest = 1.08; }
+    else if (st.hold) { fillScale = 1 - .5 * prog; chest = 1.08 - .08 * prog; cheek = blowing ? 1 : .4; }
+    else { fillScale = .5 + .08 * Math.sin(now / 600); }
+    $('count').firstChild.nodeValue = st.huff ? 'Huff!' : st.hold ? Math.min(st.dur, Math.floor(S.t)) + ' s' : Math.max(1, Math.ceil(st.dur - S.t)) + ' s';
+    $('bar').style.width = (prog * 100) + '%';
+    if (prog >= 1) stepDone();
+  } else if (!S.running) {
+    $('bar').style.width = '0%'; $('count').firstChild.nodeValue = '–'; $('countOf').innerHTML = '&nbsp;';
+  }
+
+  $('fill').style.transform = `scale(${fillScale})`;
+  $('torso').style.transform = `scale(${chest})`;
+  $('cheek').style.transform = `scale(${cheek})`;
+  scene.classList.toggle('blowing', blowing);
+  // Haus wackelt beim Pusten
+  S.wob += ((blowing ? 1 : 0) - S.wob) * Math.min(1, dt * 6);
+  const amp = (L.house === 'stein' ? .6 : 2.2) * S.wob;
+  houseEl.setAttribute('transform', `translate(520 262) rotate(${amp * Math.sin(now / 70)} 120 250)`);
+  if (blowing) { S.emit += dt; while (S.emit > .06) { S.emit -= .06; particle(L.particle); } }
+  requestAnimationFrame(frame);
+}
+const ease = x => .5 - .5 * Math.cos(Math.PI * x);
+
+/* ---------- Eingabe ---------- */
+const down = e => { if (e) e.preventDefault(); S.holding = true; holdBtn.classList.add('pressed'); };
+const up = () => { S.holding = false; holdBtn.classList.remove('pressed'); };
+holdBtn.addEventListener('pointerdown', e => { holdBtn.setPointerCapture(e.pointerId); down(e); });
+['pointerup','pointercancel','lostpointercapture'].forEach(ev => holdBtn.addEventListener(ev, up));
+holdBtn.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && $('intro').hidden && $('done').hidden) { e.preventDefault(); down(); } });
+addEventListener('keyup', e => { if (e.code === 'Space') up(); });
+addEventListener('blur', up);
+document.addEventListener('visibilitychange', () => { if (document.hidden && S.running) togglePause(true); });
+
+function togglePause(force) {
+  if (!S.running) return;
+  S.paused = force === true ? true : !S.paused;
+  $('pauseBtn').textContent = S.paused ? 'Weiter' : 'Pause';
+  if (S.paused) { $('say').textContent = 'Pause. Atme ganz normal weiter.'; up(); }
+  else enterStep();
+}
+$('startBtn').onclick = start;
+$('pauseBtn').onclick = () => togglePause();
+$('okIntro').onclick = () => { $('intro').hidden = true; $('startBtn').focus(); };
+$('nextBtn').onclick = () => { $('done').hidden = true; loadLevel(S.lv + 1); };
+$('againBtn').onclick = () => { $('done').hidden = true; loadLevel(S.lv); };
+
+loadLevel(0);
+requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
