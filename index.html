@@ -7,4 +7,9 @@
   <a class="btn" href="menu.html">Start <span aria-hidden="true">→</span></a>
 </main>
 <footer><strong>Fiktiver Demonstrator – Studienprojekt.</strong> Kein Medizinprodukt, ersetzt keine Beratung durch Ärzt:innen oder Pflege. Im Notfall: 112.</footer>
+<script src="assets/befragung.js"></script>
+<script>
+// TAN und Freischaltdatum aus dem QR-Code (nach #) an die Übersicht weitergeben
+(function(){var b=window.CharliBefragung.current(); if(b){document.querySelector('.hero .btn').href='menu.html'+window.CharliBefragung.hashOf(b);}})();
+</script>
 </body></html>
