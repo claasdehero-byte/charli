@@ -3,7 +3,7 @@
    Alles nach "#" bleibt im Browser und wird nicht an den Webserver gesendet.
    tan = einmalige TAN (im Projekt aus dem Befragungssystem der Klinik)
    ab  = Freischaltdatum (Entlassung + 30 Tage)
-   Demo: Es wird nichts übertragen. Der Hinweis "bereits ausgefüllt" liegt nur lokal im Browser. */
+   Demo: Es wird nichts übertragen. */
 (function () {
   var KEY = 'charli-befragung';
 
@@ -47,33 +47,8 @@
 
   function hashOf(b) { return '#tan=' + encodeURIComponent(b.tan) + '&ab=' + b.ab; }
 
-  function used(tan) {
-    try { return localStorage.getItem(KEY + '-erledigt-' + tan) === '1'; } catch (e) { return false; }
-  }
-
-  function markUsed(tan) {
-    try { localStorage.setItem(KEY + '-erledigt-' + tan, '1'); } catch (e) {}
-  }
-
-  function state(b) {
-    if (!b) return 'demo';
-    if (used(b.tan)) return 'erledigt';
-    return daysUntil(b.ab) > 0 ? 'gesperrt' : 'offen';
-  }
-
   window.CharliBefragung = {
-    current: current, state: state, hashOf: hashOf, formatDate: formatDate,
-    daysUntil: daysUntil, addDays: addDays, markUsed: markUsed,
-    demo: function (tag) {
-      // Vorschau: Entlassung vor "tag" Tagen, Freischaltung 30 Tage nach Entlassung
-      var b = { tan: 'DEMO' + String(Math.floor(Math.random() * 9000) + 1000), ab: addDays(30 - tag) };
-      try { sessionStorage.setItem(KEY, JSON.stringify(b)); } catch (e) {}
-      history.replaceState(null, '', hashOf(b));
-      return b;
-    },
-    reset: function () {
-      try { sessionStorage.removeItem(KEY); } catch (e) {}
-      history.replaceState(null, '', location.pathname);
-    }
+    current: current, hashOf: hashOf, formatDate: formatDate,
+    daysUntil: daysUntil, addDays: addDays
   };
 })();

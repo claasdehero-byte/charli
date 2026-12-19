@@ -67,7 +67,7 @@
 <main>
   <span class="accent"></span>
   <h1>Atemspiel: Segeln mit dem Atem</h1>
-  <p class="lead">Du bist der Wind. Halte die Taste gedrückt, solange du ausatmest – und bring das Boot ans Ziel.</p>
+  <p class="lead">Sie sind der Wind. Halten Sie die Taste gedrückt, solange Sie ausatmen – und bringen Sie das Boot ans Ziel.</p>
 
   <div class="game">
     <div class="scene" id="scene">
@@ -110,26 +110,26 @@
       <h2>Atemtrainer</h2>
       <div class="chips" id="chips"></div>
       <div class="timer">
-        <button class="hold wait" id="hold" type="button" aria-label="Atemtaste: gedrückt halten, solange du ausatmest"><span class="fill" id="fill"></span><span class="lab" id="holdLab">Warten</span></button>
+        <button class="hold wait" id="hold" type="button" aria-label="Atemtaste: gedrückt halten, solange Sie ausatmen"><span class="fill" id="fill"></span><span class="lab" id="holdLab">Warten</span></button>
         <div class="count" id="count">–<small id="countOf">&nbsp;</small></div>
       </div>
       <div class="bar"><i id="bar"></i></div>
-      <p class="hint" id="hint">Drücke „Los geht's“.</p>
+      <p class="hint" id="hint">Drücken Sie „Los geht's“.</p>
       <div class="meta"><span id="breath">Atemzug – von –</span><span>Leertaste geht auch</span></div>
-      <div class="talk"><img src="assets/charli.svg" alt="Charli"><p id="say">Ich zähle für dich mit. Atme in deinem Tempo.</p></div>
+      <div class="talk"><img src="assets/charli.svg" alt="Charli"><p id="say">Ich zähle für Sie mit. Atmen Sie in Ihrem Tempo.</p></div>
       <div class="ctrl"><button class="btn" id="startBtn" type="button">Los geht's</button><button class="btn ghost" id="pauseBtn" type="button" disabled>Pause</button></div>
     </section>
   </div>
 
   <div class="levels" id="levels"></div>
-  <p class="note">Das Spiel misst nichts und bewertet nichts – es gibt nur den Takt vor. Übe so, wie es dir auf Station gezeigt wurde. Bei Schwindel, Schmerzen oder Luftnot: Pause machen.</p>
+  <p class="note">Das Spiel misst nichts und bewertet nichts – es gibt nur den Takt vor. Üben Sie so, wie es Ihnen auf Station gezeigt wurde. Bei Schwindel, Schmerzen oder Luftnot: Pause machen.</p>
 </main>
 
 <div class="overlay" id="intro"><div class="dialog">
-  <h2>Bevor du startest</h2>
+  <h2>Bevor Sie starten</h2>
   <ul>
-    <li>Setz dich bequem und aufrecht hin.</li>
-    <li>Halte die Taste gedrückt, solange du ausatmest. Dein Atem ist der Wind im Segel.</li>
+    <li>Setzen Sie sich bequem und aufrecht hin.</li>
+    <li>Halten Sie die Taste gedrückt, solange Sie ausatmen. Ihr Atem ist der Wind im Segel.</li>
     <li>Bei Schwindel, Schmerzen oder Luftnot: sofort Pause machen.</li>
     <li>Das Spiel misst nichts. Es ersetzt keine Beratung.</li>
   </ul>
@@ -171,7 +171,7 @@ const LEVELS = [
       { label:'Einatmen', dur:2, hint:'Ruhig durch die Nase einatmen.', say:'Schön entspannt durch die Nase.' },
       { label:'Pusten', dur:4, hold:true, hint:'Taste halten und langsam durch locker aufeinanderliegende Lippen ausatmen.', say:'Wie ein sanfter Wind – das Boot gleitet ruhig.' }
     ],
-    end:'Das Boot hat den Steg erreicht. Die Lippenbremse hilft dir auch im Alltag, wenn die Luft knapp wird.' },
+    end:'Das Boot hat den Steg erreicht. Die Lippenbremse hilft Ihnen auch im Alltag, wenn die Luft knapp wird.' },
   { name:'Hafeneinfahrt', tech:'Tief einatmen, halten', goal:'hafen', breaths:5, amp:10, gust:false,
     info:'Belüftet die Lunge und beugt Lungenentzündung vor.',
     steps:[
@@ -179,7 +179,7 @@ const LEVELS = [
       { label:'Halten', dur:3, hint:'Luft kurz anhalten.', say:'Kurz halten … das Boot wartet auf den Wind.' },
       { label:'Pusten', dur:4, hold:true, hint:'Taste halten und gleichmäßig ausatmen, nicht stoßen.', say:'Gleichmäßig pusten – Kurs auf den Hafen!' }
     ],
-    end:'Das Boot ist im Hafen. Tiefes Einatmen mit kurzem Halten belüftet deine Lunge.' },
+    end:'Das Boot ist im Hafen. Tiefes Einatmen mit kurzem Halten belüftet Ihre Lunge.' },
   { name:'Offenes Meer', tech:'Huffen', goal:'insel', breaths:3, amp:22, gust:true,
     info:'Kräftig und offen ausatmen löst Sekret.',
     steps:[
@@ -225,7 +225,7 @@ function loadLevel(i) {
   $('startBtn').textContent = "Los geht's"; $('startBtn').disabled = false;
   $('pauseBtn').disabled = true; $('pauseBtn').textContent = 'Pause';
   $('hint').textContent = `${L.tech}: ${L.info}`;
-  $('say').textContent = i === 2 ? 'Auf dem offenen Meer helfen kurze, kräftige Böen über die Wellen.' : 'Ich zähle für dich mit. Atme in deinem Tempo.';
+  $('say').textContent = i === 2 ? 'Auf dem offenen Meer helfen kurze, kräftige Böen über die Wellen.' : 'Ich zähle für Sie mit. Atmen Sie in Ihrem Tempo.';
   $('breath').textContent = `Atemzug – von ${L.breaths}`;
   setPhaseUI(null); buildLevels();
 }
@@ -296,7 +296,7 @@ function finish() {
   setPhaseUI(null); holdBtn.classList.remove('pressed');
   scene.classList.remove('blowing');
   S.done.add(S.lv); buildLevels();
-  $('hint').textContent = 'Super gemacht!'; $('say').textContent = 'Klasse! Du hast es geschafft.';
+  $('hint').textContent = 'Super gemacht!'; $('say').textContent = 'Klasse! Sie haben es geschafft.';
   $('startBtn').disabled = false; $('startBtn').textContent = 'Nochmal'; $('pauseBtn').disabled = true;
   setTimeout(() => {
     $('doneTitle').textContent = `Level ${S.lv+1} geschafft!`;
@@ -375,7 +375,7 @@ function togglePause(force) {
   if (!S.running) return;
   S.paused = force === true ? true : !S.paused;
   $('pauseBtn').textContent = S.paused ? 'Weiter' : 'Pause';
-  if (S.paused) { $('say').textContent = 'Pause. Atme ganz normal weiter.'; up(); }
+  if (S.paused) { $('say').textContent = 'Pause. Atmen Sie ganz normal weiter.'; up(); }
   else enterStep();
 }
 $('startBtn').onclick = start;

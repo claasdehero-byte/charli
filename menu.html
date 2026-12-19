@@ -4,8 +4,8 @@
 <header class="top"><a class="brand" href="index.html"><img src="assets/charli.svg" alt="">Charli</a></header>
 <main>
   <span class="accent"></span>
-  <h1>Was möchtest du heute üben?</h1>
-  <p class="lead">Alle Inhalte kennst du schon von der Station. Übe in deinem Tempo weiter.</p>
+  <h1>Was möchten Sie heute üben?</h1>
+  <p class="lead">Alle Inhalte kennen Sie schon von der Station. Üben Sie in Ihrem Tempo weiter.</p>
   <div class="tiles">
     <a class="tile" href="videos.html">
       <svg viewBox="0 0 84 84" aria-hidden="true"><rect x="4" y="14" width="76" height="56" rx="14" fill="#000548"/><path d="M35 30 L57 42 L35 54Z" fill="#EB003C"/></svg>
@@ -16,7 +16,7 @@
     <a class="tile" href="spiel.html">
       <svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" fill="#e9f1fb"/><path d="M4 56 h76 v6 a38 38 0 0 1 -76 0z" fill="#5b9bd5"/><path d="M44 16 L44 50 L66 50Z" fill="#fff" stroke="#cfd8e3" stroke-width="2"/><path d="M40 20 L40 50 L24 50Z" fill="#f4f7fb" stroke="#cfd8e3" stroke-width="2"/><path d="M18 52 L68 52 L62 62 L24 62Z" fill="#000548"/><path d="M6 30 q8 -4 14 0" stroke="#2f6fd6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M4 40 q8 -4 14 0" stroke="#2f6fd6" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
       <h2>Atemspiel</h2>
-      <p>Dein Atem ist der Wind: Bring das Segelboot ans Ziel – mit Lippenbremse, tiefem Atmen und Huffen.</p>
+      <p>Ihr Atem ist der Wind: Bringen Sie das Segelboot ans Ziel – mit Lippenbremse, tiefem Atmen und Huffen.</p>
       <span class="go">Zum Spiel →</span>
     </a>
   </div>
@@ -30,30 +30,21 @@
   var lock='<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="21" width="30" height="22" rx="5" fill="#000548"/><path d="M16 21v-6a8 8 0 0 1 16 0v6" stroke="#000548" stroke-width="5" fill="none"/><circle cx="24" cy="32" r="3.5" fill="#EB003C"/></svg>';
   var open='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="#EB003C"/><path d="M14 25l7 7 13-15" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   function render(){
-    var b=B.current(), s=B.state(b), h='';
-    if(s==='demo'){
-      h='<div class="sv-head">'+lock+'<div><span class="tag">Demo · Befragung nach 30 Tagen</span><h2>So erscheint die Befragung</h2></div></div>'+
-        '<p>Im Projekt bekommen Patient:innen bei der Entlassung ein Merkblatt mit einem eigenen QR-Code. Darin stecken eine einmalige TAN und das Datum, ab dem die Befragung freigeschaltet ist (30 Tage nach der Entlassung). Der QR-Code auf dem Poster enthält keine TAN. Probieren Sie beide Zustände aus:</p>'+
-        '<div class="sv-actions"><button class="btn ghost" data-tag="3">Vorschau: 3 Tage nach Entlassung</button><button class="btn ghost" data-tag="31">Vorschau: 31 Tage nach Entlassung</button></div>';
-    } else if(s==='gesperrt'){
-      var n=B.daysUntil(b.ab);
-      h='<div class="sv-head">'+lock+'<div><span class="tag">Deine Meinung zählt</span><h2>Deine Befragung startet am '+B.formatDate(b.ab)+'</h2></div></div>'+
-        '<p>Noch '+n+(n===1?' Tag':' Tage')+'. Bis dahin: Übe weiter mit den Videos und dem Atemspiel. Danach erscheint hier der Link zur Befragung – mit demselben QR-Code von deinem Merkblatt.</p>';
-    } else if(s==='offen'){
-      h='<div class="sv-head">'+open+'<div><span class="tag">Deine Meinung zählt</span><h2>Deine Befragung ist freigeschaltet</h2></div></div>'+
-        '<p>Etwa 5 Minuten, freiwillig und anonym. Dein Zugangscode wird automatisch übernommen und gilt nur einmal.</p>'+
-        '<div class="sv-actions"><a class="btn" href="umfrage.html'+B.hashOf(b)+'">Zur Befragung →</a></div>';
+    var b=B.current(), beispiel=!b;
+    if(beispiel) b={ab:B.addDays(27)}; // Beispiel: Entlassung vor 3 Tagen
+    var n=B.daysUntil(b.ab), h;
+    if(n>0){
+      h='<div class="sv-head">'+lock+'<div><span class="tag">Ihre Meinung zählt</span><h2>Ihre Befragung startet am '+B.formatDate(b.ab)+'</h2></div></div>'+
+        '<p>Noch '+n+(n===1?' Tag':' Tage')+'. Bis dahin: Üben Sie weiter mit den Videos und dem Atemspiel. Danach erscheint hier der Link zur Befragung – mit demselben QR-Code von Ihrem Merkblatt.</p>';
     } else {
-      h='<div class="sv-head">'+open+'<div><span class="tag">Deine Meinung zählt</span><h2>Danke für deine Teilnahme!</h2></div></div>'+
-        '<p>Du hast die Befragung bereits ausgefüllt. Die Videos und das Atemspiel kannst du weiter nutzen.</p>';
+      h='<div class="sv-head">'+open+'<div><span class="tag">Ihre Meinung zählt</span><h2>Ihre Befragung ist freigeschaltet</h2></div></div>'+
+        '<p>Im Projekt öffnet sich hier die Befragung im Befragungssystem der Klinik: etwa 5 Minuten, freiwillig und anonym.</p>';
     }
-    if(s!=='demo' && b && /^DEMO/.test(b.tan)){
-      h+='<p class="sv-demo">Demo-Vorschau (TAN '+b.tan+'). <button type="button" class="linkbtn" data-reset>Vorschau beenden</button></p>';
+    if(beispiel){
+      h+='<p class="sv-demo">Beispielansicht: Entlassung vor 3 Tagen, Befragung 30 Tage nach der Entlassung. Im Projekt stecken TAN und Freischaltdatum im QR-Code des Merkblatts. Der QR-Code auf dem Poster enthält keine TAN.</p>';
     }
-    h+='<p class="sv-note">Im Projekt läuft die Befragung im Befragungssystem der Klinik. Die TAN ist niemandem zugeordnet, IP-Adressen werden nicht gespeichert. Dieser Demonstrator überträgt keine Daten.</p>';
+    h+='<p class="sv-note">Die TAN ist niemandem zugeordnet, IP-Adressen werden nicht gespeichert. Dieser Demonstrator überträgt keine Daten.</p>';
     box.innerHTML=h;
-    box.querySelectorAll('[data-tag]').forEach(function(el){el.addEventListener('click',function(){B.demo(+el.dataset.tag);render();});});
-    var r=box.querySelector('[data-reset]'); if(r) r.addEventListener('click',function(){B.reset();render();});
   }
   render();
 })();
